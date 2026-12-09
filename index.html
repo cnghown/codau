@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<script>window.__WB_BUILDER__=true;</script>
+<!-- SEO -->
+<link rel="icon"             type="image/png"  href="image/3990b4ad40021e368383ed2f61a8f54c/thumbnail-p3136.webp">
+<link rel="shortcut icon"    type="image/png"  href="image/3990b4ad40021e368383ed2f61a8f54c/thumbnail-p3136.webp">
+<link rel="apple-touch-icon"                   href="image/3990b4ad40021e368383ed2f61a8f54c/thumbnail-p3136.webp">
+<title>Thiệp cưới THU PHƯƠNG &amp; VĂN NINH</title>
+<meta name="description"  content="Trân trọng kính mời tham dự lễ cưới của chúng tôi">
+<meta name="keywords"     content="thiệp cưới online, thiệp cưới điện tử, 27biggroup, tạo thiệp cưới đẹp, thiệp mời cưới, thiệp điện tử">
+<meta name="author"       content="27BigGroup">
+<meta name="robots"       content="index, follow">
+<link rel="canonical"     href="https://codau-phuong.vercel.app/">
+
+<!-- Open Graph (Facebook, Zalo, Messenger) -->
+<meta property="og:type"        content="article">
+<meta property="og:site_name"   content="27BigGroup - Thiệp Cưới Online">
+<meta property="og:locale"      content="vi_VN">
+<meta property="og:url"         content="https://codau-phuong.vercel.app/">
+<meta property="og:title"       content="Thiệp cưới THU PHƯƠNG &amp; VĂN NINH">
+<meta property="og:description" content="Trân trọng kính mời tham dự lễ cưới của chúng tôi">
+<meta property="og:image"       content="https://codau-phuong.vercel.app/image/3990b4ad40021e368383ed2f61a8f54c/thumbnail-p3136.webp?v=1796737024">
+<meta property="og:image:width"  content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt"    content="Thiệp cưới THU PHƯƠNG &amp; VĂN NINH">
+
+<!-- Twitter Card -->
+<meta name="twitter:card"        content="summary_large_image">
+<meta name="twitter:site"        content="@27biggroup">
+<meta name="twitter:title"       content="Thiệp cưới THU PHƯƠNG &amp; VĂN NINH">
+<meta name="twitter:description" content="Trân trọng kính mời tham dự lễ cưới của chúng tôi">
+<meta name="twitter:image"       content="https://codau-phuong.vercel.app/image/3990b4ad40021e368383ed2f61a8f54c/thumbnail-p3136.webp?v=1796737024">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"Thiệp cưới THU PHƯƠNG \u0026 VĂN NINH","description":"Trân trọng kính mời tham dự lễ cưới của chúng tôi","url":"https://codau-phuong.vercel.app/","image":"https://codau-phuong.vercel.app/image/3990b4ad40021e368383ed2f61a8f54c/thumbnail-p3136.webp?v=1796737024","organizer":{"@type":"Organization","name":"27BigGroup","url":""}}</script>
+<style>
+.ladi-loading{animation:_wbHideLoad 0s 8s forwards}
+@keyframes _wbHideLoad{to{display:none;opacity:0;visibility:hidden}}
+</style>
+<!-- /SEO -->
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #f5eaee;
+}
+.phone {
+    width: 100%;
+    max-width: 420px;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0 auto;
+    overflow: hidden;
+    position: relative;
+}
+.phone iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 420px;
+    height: 100vh;
+    border: none;
+    display: block;
+    transform-origin: top left;
+    /* Ép trình duyệt tạo layer GPU riêng cho iframe đã scale — nếu không, canvas
+       hiệu ứng (vẽ lại toàn khung mỗi frame) bên trong iframe có thể bị compositing
+       lỗi (không repaint đủ), để lại vệt/bóng mờ dọc đường đi hạt hiệu ứng, rõ nhất
+       ở mép bị overflow:hidden cắt (phải & dưới) do sai số làm tròn ma trận scale. */
+    will-change: transform;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+</style>
+</head>
+<body>
+<div class="phone">
+    <iframe id="tplFrame" src="page.html"></iframe>
+</div>
+<script>
+(function () {
+    var phone  = document.querySelector(".phone");
+    var iframe = document.getElementById("tplFrame");
+
+    function fit() {
+        var w = phone.offsetWidth;
+        if (!w) return;                         // chưa render xong, bỏ qua
+        var scale = w / 420;
+        var vh    = window.innerHeight;
+        iframe.style.transform = "scale(" + scale + ")";
+        iframe.style.height    = Math.ceil(vh / scale) + "px";
+    }
+
+    fit();
+    window.addEventListener("resize", fit);
+    // Double-RAF: đảm bảo layout cuối cùng (offsetWidth) đã ổn định
+    requestAnimationFrame(function () { requestAnimationFrame(fit); });
+})();
+</script>
+
+</body>
+</html>

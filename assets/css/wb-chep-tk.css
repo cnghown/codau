@@ -1,0 +1,14 @@
+/* wb-chep-tk.css — chạm ô tài khoản mừng cưới để sao chép (assets/js/wb-chep-tk.js, chỉ trang xem thiệp). 2026-12-08 */
+.wb-ctk { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s ease, opacity .15s ease; }
+.wb-ctk:active { transform: scale(.98); }
+.wb-ctk.wb-ctk-vua { opacity: .55; }
+.wb-ctk-bao {
+    position: fixed; left: 50%; bottom: 28px; z-index: 2147483000; transform: translate(-50%, 16px);
+    display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: min(92vw, 420px);
+    padding: 10px 18px; border-radius: 14px; background: rgba(24, 24, 27, .92); color: #fff;
+    font: 500 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+}
+.wb-ctk-bao.hien { opacity: 1; transform: translate(-50%, 0); }
+.wb-ctk-bao b { font-weight: 700; font-size: 15px; }
+.wb-ctk-bao span { opacity: .85; word-break: break-word; }
