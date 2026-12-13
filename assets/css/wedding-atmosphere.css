@@ -1,0 +1,119 @@
+.wb-romance-atmosphere {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+    --petal-color: #ac7134;
+    --petal-light: #f2d8a3;
+}
+
+.wb-romance-petal {
+    position: absolute;
+    top: -8vh;
+    left: var(--left);
+    width: var(--size);
+    height: calc(var(--size) * 1.45);
+    border-radius: 85% 0 85% 0;
+    background: linear-gradient(145deg, var(--petal-light), var(--petal-color));
+    opacity: 0;
+    filter: drop-shadow(0 2px 5px rgba(120, 77, 51, .18));
+    animation: wb-romance-fall var(--duration) linear var(--delay) infinite;
+}
+
+.wb-romance-petal:nth-child(even) {
+    border-radius: 0 85% 0 85%;
+}
+
+@keyframes wb-romance-fall {
+    0% { transform: translate3d(0, -6vh, 0) rotate(0deg); opacity: 0; }
+    14% { opacity: .28; }
+    82% { opacity: .22; }
+    100% { transform: translate3d(var(--sway), 112vh, 0) rotate(380deg); opacity: 0; }
+}
+
+.wb-groom-directions {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    z-index: 10000;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    max-width: calc(100% - 28px);
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid rgba(172, 113, 52, .3);
+    border-radius: 999px;
+    background: rgba(255, 252, 247, .96);
+    box-shadow: 0 4px 18px rgba(85, 53, 28, .18);
+    color: #805021;
+    font: 600 13px/1.2 var(--f-than, Arial, sans-serif);
+    text-decoration: none;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -5px);
+    transition: opacity .35s ease, transform .35s ease, box-shadow .35s ease;
+}
+
+.w21-ban .the.xem .wb-groom-directions {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+}
+
+.wb-groom-directions:hover,
+.wb-groom-directions:focus-visible {
+    box-shadow: 0 6px 24px rgba(172, 113, 52, .3);
+    outline: 2px solid rgba(172, 113, 52, .38);
+    outline-offset: 2px;
+}
+
+.calendar-heart-float-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    overflow: visible;
+    color: var(--calendar-heart-float-color, #ac7134);
+    pointer-events: none;
+}
+
+.calendar-heart-float {
+    position: absolute;
+    display: block;
+    width: 18px;
+    height: 18px;
+    opacity: 0;
+    text-shadow: 0 1px 4px rgba(255, 255, 255, .62), 0 2px 4px rgba(83, 48, 40, .25);
+    animation: wb-calendar-heart-rise 3.2s ease-out var(--heart-delay, 0s) infinite;
+    filter: drop-shadow(0 2px 4px rgba(83, 48, 40, .28));
+    will-change: transform, opacity;
+}
+
+.calendar-heart-float svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+}
+
+@keyframes wb-calendar-heart-rise {
+    0% { opacity: 0; transform: translate3d(0, 5px, 0) scale(.55) rotate(-10deg); }
+    16% { opacity: .96; }
+    68% { opacity: .72; }
+    100% { opacity: 0; transform: translate3d(var(--heart-drift, 0), -128px, 0) scale(1.05) rotate(12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wb-romance-petal { animation: none; display: none; }
+    .wb-groom-directions { transition: none; }
+    .calendar-heart-float { animation: none; display: none; }
+}
+
+@media (max-width: 360px) {
+    .wb-groom-directions { min-height: 36px; padding-inline: 12px; font-size: 11px; }
+}
+
