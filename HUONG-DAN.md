@@ -47,8 +47,8 @@ function/
 Trang gốc có đoạn script kiểm tra tên miền — chạy ở domain khác là tự đá về trang chủ của họ.
 Đoạn đó đã được gỡ, bản này chạy độc lập ở bất kỳ đâu.
 
-## Phần cần PHP (tuỳ chọn)
+## Chữ ký và lời chúc
 
-`function/signature/get_signatures.php` là phần lưu chữ ký khách. Nếu chỉ deploy hosting tĩnh
-thì phần ký tên sẽ không lưu được (vẫn hiển thị bình thường trên máy khách). Muốn dùng đầy đủ
-thì đặt lên hosting có PHP, hoặc thay bằng một API lưu trữ riêng.
+Hai chức năng này dùng Vercel Functions trong `api/` và database Supabase. Làm theo
+`BACKEND_SETUP.md` để tạo bảng và thêm biến môi trường vào project Vercel. Nếu chưa cấu hình
+database, API sẽ báo lỗi cấu hình thay vì lưu giả vào trình duyệt khách.
