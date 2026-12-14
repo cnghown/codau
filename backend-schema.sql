@@ -28,3 +28,9 @@ create index if not exists wedding_signatures_invitation_user_idx
 
 alter table public.wedding_messages enable row level security;
 alter table public.wedding_signatures enable row level security;
+
+-- The browser talks only to the Vercel API. Give database access only to its
+-- server-side service_role key; keep public and authenticated roles ungranted.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table public.wedding_messages to service_role;
+grant select, insert, update, delete on table public.wedding_signatures to service_role;

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Quản lý lời chúc</title>
+  <style>
+    :root { color-scheme: light; --rose:#b35e75; --ink:#5e454c; --paper:#fffafb; --line:#f0dce2; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:28px 16px 60px; background:linear-gradient(145deg,#faeef2,#fffaf8 58%,#f8e7ec); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    main { width:min(100%,680px); margin:auto; }
+    header,.panel { border:1px solid #ffffff; border-radius:22px; background:#ffffffd9; box-shadow:0 14px 38px #704a5818; }
+    header { padding:24px; text-align:center; margin-bottom:18px; }
+    h1 { margin:0 0 6px; color:var(--rose); font-family:Georgia,serif; font-size:clamp(26px,6vw,36px); }
+    header p { margin:0; color:#8e747c; }
+    .panel { padding:22px; }
+    label { display:block; font-weight:650; margin-bottom:8px; }
+    input { width:100%; border:1px solid var(--line); background:#fff; border-radius:12px; padding:13px 14px; font:inherit; color:var(--ink); }
+    button { border:0; border-radius:12px; padding:12px 18px; background:var(--rose); color:white; font:inherit; font-weight:700; cursor:pointer; }
+    button.secondary { background:#f3e4e9; color:#805865; }
+    .actions { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+    #status { min-height:26px; margin:12px 0 0; color:#965669; }
+    #dashboard[hidden] { display:none; }
+    .list-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    .list-head h2 { margin:0; font-size:19px; }
+    .filters { display:flex; gap:8px; }
+    .filters button { padding:8px 12px; font-size:14px; }
+    .filters button.active { background:var(--rose); color:white; }
+    .message { padding:16px; margin-top:12px; border:1px solid var(--line); border-radius:15px; background:#fff; overflow-wrap:anywhere; }
+    .meta { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#8b737b; font-size:13px; }
+    .badge { padding:3px 9px; border-radius:999px; background:#f4e5e9; color:#92586a; font-weight:700; }
+    .badge.private { background:#f8edd9; color:#8b6733; }
+    .message p { margin:10px 0 0; white-space:pre-wrap; }
+    .empty { padding:30px 12px; color:#987e86; text-align:center; }
+    .signatures-panel { margin-top:20px; padding-top:18px; border-top:1px solid var(--line); }
+    .signatures-panel h2 { margin:0 0 12px; font-size:19px; }
+    .signature-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+    .signature-card { min-width:0; padding:12px; border:1px solid #806b72; border-radius:14px; background:#55434a; }
+    .signature-card img { display:block; width:100%; height:96px; object-fit:contain; }
+    .signature-card time { display:block; margin-top:8px; color:#f4e8ec; font-size:12px; text-align:center; }
+    .delete-button { margin-top:12px; padding:8px 12px; background:#f6e5e9; color:#9b435c; font-size:14px; }
+    @media (max-width:480px) { body { padding:16px 12px 40px; } .panel { padding:17px; } .list-head { align-items:flex-start; flex-direction:column; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>Lời chúc gửi hai bạn</h1><p>Trang riêng dành cho cô dâu và chú rể</p></header>
+    <section id="dashboard" class="panel">
+      <div class="list-head">
+        <h2 id="count">Danh sách lời chúc</h2>
+        <div class="filters" aria-label="Lọc lời chúc">
+          <button type="button" class="active" data-filter="all">Tất cả</button>
+          <button type="button" data-filter="private">Riêng tư</button>
+        </div>
+      </div>
+      <div class="actions" style="margin:0 0 12px">
+        <button type="button" id="refresh" class="secondary">Tải lại</button>
+      </div>
+      <div id="messages" aria-live="polite"></div>
+      <section class="signatures-panel">
+        <h2 id="signature-title">Chữ ký khách mời</h2>
+        <div id="signatures" class="signature-list" aria-live="polite"></div>
+      </section>
+      <p data-status role="status"></p>
+    </section>
+  </main>
+  <script>
+    (function () {
+      const statusEls = document.querySelectorAll('[data-status]');
+      const messagesEl = document.getElementById('messages');
+      const countEl = document.getElementById('count');
+      const signaturesEl = document.getElementById('signatures');
+      const signatureTitle = document.getElementById('signature-title');
+      const USER_CARD = 'nhagai';
+      const SIDE_LABEL = 'cô dâu';
+      let messages = [];
+      let signatures = [];
+      let filter = 'all';
+
+      function setStatus(text) { statusEls.forEach((el) => { el.textContent = text || ''; }); }
+
+      function renderMessages() {
+        messagesEl.replaceChildren();
+        const shown = filter === 'private' ? messages.filter((item) => item.visibility === 'private') : messages;
+        countEl.textContent = filter === 'private' ? `Lời chúc riêng (${shown.length})` : `Tất cả lời chúc (${shown.length})`;
+        if (!shown.length) {
+          const empty = document.createElement('p');
+          empty.className = 'empty';
+          empty.textContent = filter === 'private' ? 'Chưa có lời chúc riêng.' : 'Chưa có lời chúc nào.';
+          messagesEl.append(empty);
+          return;
+        }
+        shown.forEach((item) => {
+          const card = document.createElement('article');
+          card.className = 'message';
+          const meta = document.createElement('div');
+          meta.className = 'meta';
+          const author = document.createElement('strong');
+          author.textContent = item.name || 'Khách mời';
+          const badge = document.createElement('span');
+          badge.className = `badge${item.visibility === 'private' ? ' private' : ''}`;
+          badge.textContent = item.visibility === 'private' ? 'Riêng tư' : 'Công khai';
+          meta.append(author, badge);
+          const message = document.createElement('p');
+          message.textContent = item.message || '';
+          const date = document.createElement('div');
+          date.className = 'meta';
+          date.style.marginTop = '12px';
+          date.textContent = item.created_at ? new Date(item.created_at).toLocaleString('vi-VN') : '';
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'delete-button';
+          remove.textContent = 'Xóa lời chúc';
+          remove.addEventListener('click', () => deleteMessage(item));
+          card.append(meta, message, date, remove);
+          messagesEl.append(card);
+        });
+      }
+
+      function renderSignatures() {
+        signaturesEl.replaceChildren();
+        signatureTitle.textContent = `Chữ ký dành cho ${SIDE_LABEL} (${signatures.length})`;
+        if (!signatures.length) {
+          const empty = document.createElement('p');
+          empty.className = 'empty';
+          empty.textContent = 'Chưa có chữ ký nào.';
+          signaturesEl.append(empty);
+          return;
+        }
+        signatures.forEach((item) => {
+          if (typeof item.signature !== 'string' || !/^data:image\/(?:png|webp);base64,/i.test(item.signature)) return;
+          const card = document.createElement('article');
+          card.className = 'signature-card';
+          const image = document.createElement('img');
+          image.src = item.signature;
+          image.alt = `Chữ ký của khách mời dành cho ${SIDE_LABEL}`;
+          const date = document.createElement('time');
+          if (item.created_at) {
+            date.dateTime = item.created_at;
+            date.textContent = new Date(item.created_at).toLocaleString('vi-VN');
+          }
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'delete-button';
+          remove.textContent = 'Xóa chữ ký';
+          remove.addEventListener('click', () => deleteSignature(item));
+          card.append(image, date, remove);
+          signaturesEl.append(card);
+        });
+      }
+
+      async function loadMessages() {
+        setStatus('Đang tải lời chúc…');
+        try {
+          const response = await fetch('/api/messages?scope=admin', { cache: 'no-store', credentials: 'same-origin' });
+          const result = await response.json();
+          if (!response.ok || result.status !== 'ok') throw new Error(result.error || 'Không tải được lời chúc.');
+          messages = result.data || [];
+          renderMessages();
+          setStatus('');
+        } catch (error) { setStatus(error.message || 'Không tải được lời chúc.'); }
+      }
+
+      async function loadSignatures() {
+        setStatus('Đang tải chữ ký…');
+        try {
+          const query = new URLSearchParams({ scope: 'admin', userCard: USER_CARD });
+          const response = await fetch(`/api/signatures?${query}`, { cache: 'no-store', credentials: 'same-origin' });
+          const result = await response.json();
+          if (!response.ok || !Array.isArray(result)) throw new Error(result.error || 'Không tải được chữ ký.');
+          signatures = result;
+          renderSignatures();
+          setStatus('');
+        } catch (error) { setStatus(error.message || 'Không tải được chữ ký.'); }
+      }
+
+      async function loadAdminData() {
+        await loadMessages();
+        await loadSignatures();
+      }
+
+      async function deleteMessage(item) {
+        if (!window.confirm('Xóa lời chúc này?')) return;
+        try {
+          const response = await fetch(`/api/messages?id=${encodeURIComponent(item.id)}`, { method: 'DELETE' });
+          const result = await response.json();
+          if (!response.ok || result.status !== 'ok') throw new Error(result.error || 'Không xóa được lời chúc.');
+          messages = messages.filter((message) => message.id !== item.id);
+          renderMessages();
+          setStatus('Đã xóa lời chúc.');
+        } catch (error) { setStatus(error.message || 'Không xóa được lời chúc.'); }
+      }
+
+      async function deleteSignature(item) {
+        if (!window.confirm('Xóa chữ ký này?')) return;
+        try {
+          const query = new URLSearchParams({ id: item.id, userCard: USER_CARD });
+          const response = await fetch(`/api/signatures?${query}`, { method: 'DELETE' });
+          const result = await response.json();
+          if (!response.ok || !result.success) throw new Error(result.error || 'Không xóa được chữ ký.');
+          signatures = signatures.filter((signature) => signature.id !== item.id);
+          renderSignatures();
+          setStatus('Đã xóa chữ ký.');
+        } catch (error) { setStatus(error.message || 'Không xóa được chữ ký.'); }
+      }
+
+      document.querySelectorAll('[data-filter]').forEach((button) => button.addEventListener('click', () => {
+        filter = button.dataset.filter;
+        document.querySelectorAll('[data-filter]').forEach((item) => item.classList.toggle('active', item === button));
+        renderMessages();
+      }));
+      document.getElementById('refresh').addEventListener('click', loadAdminData);
+      loadAdminData();
+    })();
+  </script>
+</body>
+</html>

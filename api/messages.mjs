@@ -19,9 +19,11 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
+      const url = new URL(req.url, 'https://vercel.invalid');
+      const adminView = url.searchParams.get('scope') === 'admin';
       const query = queryString({
         invitation_id: `eq.${invitationId()}`,
-        visibility: 'eq.public',
+        ...(!adminView ? { visibility: 'eq.public' } : {}),
         select: 'id,name,message,reply,visibility,created_at',
         order: 'created_at.desc',
         limit: '100',
@@ -29,7 +31,19 @@ export default async function handler(req, res) {
       const result = await supabaseRequest(TABLE, { query });
       if (!result.ok) throw new Error('Database read failed');
       const data = await result.json();
-      return sendJson(res, 200, { status: 'ok', data });
+      return sendJson(res, 200, { status: 'ok', data, messages: data });
+    }
+
+    if (req.method === 'DELETE') {
+      const url = new URL(req.url, 'https://vercel.invalid');
+      const id = String(url.searchParams.get('id') || '').trim();
+      if (!id) return sendJson(res, 400, { status: 'error', error: 'Thiếu mã lời chúc cần xóa.' });
+      const result = await supabaseRequest(TABLE, {
+        method: 'DELETE',
+        query: queryString({ id: `eq.${id}`, invitation_id: `eq.${invitationId()}` }),
+      });
+      if (!result.ok) throw new Error('Database delete failed');
+      return sendJson(res, 200, { status: 'ok' });
     }
 
     if (req.method !== 'POST') {

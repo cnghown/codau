@@ -16,7 +16,7 @@ Trong **Settings → Environment Variables**, thêm:
 | --- | --- |
 | `SUPABASE_URL` | Project URL trong Supabase |
 | `SUPABASE_SECRET_KEY` | Secret key (`sb_secret_...`) trong Supabase; nếu dùng legacy key thì đặt `SUPABASE_SERVICE_ROLE_KEY` |
-| `INVITATION_ID` | `codau-phuong` cho project `Thiep_Cuoi`; `chure-ninh` cho project `Thiep_Cuoi_nhaGai` |
+| `INVITATION_ID` | `chure-ninh` cho project `Thiep_Cuoi`; `codau-phuong` cho project `Thiep_Cuoi_nhaGai` |
 
 Sau đó redeploy từng project. Mỗi project phải trỏ **Root Directory** tới đúng thư mục thiệp của nó.
 
@@ -24,6 +24,9 @@ Sau đó redeploy từng project. Mỗi project phải trỏ **Root Directory** 
 
 - `https://<domain>/api/messages` trả JSON với `status: "ok"`.
 - `https://<domain>/api/signatures?userCard=nhatrai` (hoặc `nhagai`) trả về một mảng JSON.
+- Mở `https://<domain>/admin` để xem và xóa lời chúc, chữ ký; trang này không yêu cầu mật khẩu.
 - Gửi thử một lời chúc và chữ ký; cả hai phải xuất hiện lại khi mở link trên thiết bị khác.
 
-Nếu API báo chưa cấu hình, kiểm tra đủ ba biến môi trường và redeploy. Dữ liệu đã lưu trong `localStorage` ở trình duyệt khách trước đây không tự chuyển lên database.
+Nếu API báo chưa cấu hình, kiểm tra đủ ba biến môi trường backend và redeploy. Dữ liệu đã lưu trong `localStorage` ở trình duyệt khách trước đây không tự chuyển lên database.
+
+Trang `/admin` công khai: bất kỳ ai biết đường dẫn đều xem hoặc xóa được lời chúc riêng và chữ ký. Nút “Chỉ cô dâu, chú rể” chỉ ẩn lời chúc khỏi danh sách công khai; nó không xác minh danh tính người xem trang quản lý.
