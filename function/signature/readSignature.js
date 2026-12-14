@@ -71,7 +71,7 @@
                 'top:'  + (sig.pos_y != null ? +sig.pos_y : 35) + '%;';
 
             var img = document.createElement('img');
-            img.src = sig.image_path || '';
+            img.src = sig.signature || sig.image_path || '';
             item.appendChild(img);
 
             if (isAdmin) {

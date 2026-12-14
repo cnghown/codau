@@ -34,17 +34,33 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const url = new URL(req.url, 'https://vercel.invalid');
+      const adminView = url.searchParams.get('scope') === 'admin';
       const userCard = url.searchParams.get('userCard') || '';
       const query = queryString({
         invitation_id: `eq.${invitationId()}`,
         ...(userCard ? { user_card: `eq.${userCard}` } : {}),
-        select: 'id,signature,pos_x,pos_y,created_at',
+        select: 'id,user_card,signature,pos_x,pos_y,created_at',
         order: 'created_at.asc',
         limit: '300',
       });
       const result = await supabaseRequest(TABLE, { query });
       if (!result.ok) throw new Error('Database read failed');
       return sendJson(res, 200, await result.json());
+    }
+
+    if (req.method === 'DELETE') {
+      const url = new URL(req.url, 'https://vercel.invalid');
+      const id = String(url.searchParams.get('id') || '').trim();
+      const userCard = String(url.searchParams.get('userCard') || '').trim().slice(0, 80);
+      if (!id) return sendJson(res, 400, { success: false, error: 'Thiếu mã chữ ký cần xóa.' });
+      const query = queryString({
+        id: `eq.${id}`,
+        invitation_id: `eq.${invitationId()}`,
+        ...(userCard ? { user_card: `eq.${userCard}` } : {}),
+      });
+      const result = await supabaseRequest(TABLE, { method: 'DELETE', query });
+      if (!result.ok) throw new Error('Database delete failed');
+      return sendJson(res, 200, { success: true });
     }
 
     if (req.method !== 'POST') {
@@ -85,7 +101,8 @@ export default async function handler(req, res) {
 
     const signature = String(input.signature || '');
     const userCard = String(input.userCard || '').trim().slice(0, 80);
-    if (!signature.startsWith('data:image/png;base64,') || signature.length > 250_000 || !userCard) {
+    const validImage = /^data:image\/(?:png|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(signature);
+    if (!validImage || signature.length > 1_000_000 || !userCard) {
       return sendJson(res, 400, { success: false, error: 'Chữ ký không hợp lệ.' });
     }
 
